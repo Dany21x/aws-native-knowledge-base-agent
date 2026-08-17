@@ -15,13 +15,15 @@ Amazon API Gateway (HTTP API)
     v
 Query Lambda
     |
-    +--> Retrieval Layer
-    |
-    +--> Amazon S3
+    +--> Retrieval Layer <-- Amazon S3 (seeded sample documents)
     |
     +--> Amazon Bedrock / GPT-OSS
     |
     +--> Amazon CloudWatch
+
+Amazon S3 is the source-document store feeding the retrieval layer. The query
+path reaches documents through retrieval, so the query Lambda should not be
+granted direct document-bucket access unless a concrete requirement appears.
 
 The preferred compute implementation is AWS Lambda unless the selected
 retrieval approach or runtime requirements justify another AWS compute option.
@@ -184,9 +186,9 @@ Design major components so they can evolve independently.
 
 Examples:
 
-Lightweight retrieval backend
-→ managed production vector retrieval service when scale or operational
-requirements justify it
+Cost-optimized semantic-only vector store
+→ a vector retrieval service supporting hybrid search, reranking, and higher
+query throughput when scale or relevance requirements justify it
 
 Simple token authentication
 → Cognito or enterprise identity integration

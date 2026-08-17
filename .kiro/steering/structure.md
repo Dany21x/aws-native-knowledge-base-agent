@@ -59,15 +59,17 @@ Core RAG implementation.
 
 Responsibilities:
 
-- document processing
-- chunking
-- embeddings
-- vector retrieval
+- retrieval through a backend-agnostic interface
+- context construction
 - prompt construction
 - Bedrock invocation
 - grounding logic
 - confidence calculation
 - source construction
+
+Document parsing, chunking, and embedding belong here only if the selected
+retrieval backend does not provide them. Do not create modules for
+responsibilities the managed backend already owns.
 
 This layer should not depend directly on API Gateway.
 
@@ -99,15 +101,13 @@ Small realistic business documents used for RAG demonstration and evaluation.
 
 One-time or developer utilities such as:
 
-- preparing or seeding knowledge base artifacts,
+- the one-time knowledge base seed and synchronization command,
 - indexing sample documents when required by the selected retrieval backend,
-- seeding sample documents,
 - smoke tests,
 - environment validation scripts.
 
-Do not assume a specific retrieval backend in this directory structure.
-Backend-specific scripts should only be added after the retrieval architecture
-has been selected.
+The seed/sync step is expected to live here rather than in application or
+infrastructure code, and must be documented in the README.
 
 ### tests/
 

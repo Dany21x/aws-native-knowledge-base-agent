@@ -10,6 +10,18 @@ unnecessary language switching.
 If a required dependency or AWS runtime is incompatible with Python 3.13,
 Python 3.12 may be used and the reason must be documented.
 
+## Lambda Runtime
+
+Use the `python3.13` Lambda runtime.
+
+Start with the `x86_64` architecture. Only move to `arm64` if a concrete
+technical requirement justifies it, and document the reason.
+
+Any compiled dependency must be packaged for the Lambda runtime and
+architecture, not for the local development machine. Verify that the deployed
+function imports successfully rather than treating a successful deploy as
+proof.
+
 ## Infrastructure as Code
 
 Use AWS CDK v2.
@@ -31,7 +43,9 @@ The preferred AWS services are:
 - Amazon API Gateway
 - AWS Lambda
 - Amazon S3
+- Amazon S3 Vectors
 - Amazon Bedrock
+- Amazon Bedrock Knowledge Bases
 - Amazon CloudWatch
 - AWS IAM
 - AWS Systems Manager Parameter Store or AWS Secrets Manager when appropriate
@@ -55,6 +69,11 @@ answer quality justifies the additional cost.
 Use the Amazon Bedrock Converse API for generation so the message format stays
 provider-neutral and the model remains replaceable.
 
+GPT-OSS models do not support the Bedrock Knowledge Bases feature, so they
+cannot be used as the generation model in `RetrieveAndGenerate`. Retrieve
+context from the knowledge base, then generate in a separate Converse call.
+Re-verify this against the current model card before assuming it still holds.
+
 The Bedrock model ID must be configurable and must not be hardcoded in
 application logic. Verify the exact model ID against AWS documentation before
 use.
@@ -62,6 +81,11 @@ use.
 ## Embeddings
 
 The embedding model must be configurable.
+
+Embedding generation is not necessarily an application responsibility. With the
+preferred retrieval backend it is a knowledge base configuration value rather
+than application logic. Application code should only generate embeddings if the
+selected backend requires it.
 
 Prefer an embedding model available through AWS services when practical.
 
@@ -77,25 +101,16 @@ Do not hardcode embedding model identifiers in domain logic.
 
 ## Retrieval
 
-Use a lightweight and cost-efficient vector retrieval solution.
+Preferred backend: Amazon Bedrock Knowledge Bases with Amazon S3 Vectors.
 
-Candidate approaches include:
+Fallback: FAISS with a pre-built vector index. This is a fallback only, not the
+default.
 
-1. Amazon Bedrock Knowledge Bases with Amazon S3 Vectors.
-2. FAISS with a pre-built vector index.
-3. Another lightweight option explicitly allowed by the candidate brief if
-   technically justified.
+The retrieval backend is configurable so the fallback can be selected without
+changing the API contract or the RAG interface.
 
-Do not use:
-
-- Amazon OpenSearch Serverless
-- dedicated OpenSearch domains
-
-The final retrieval backend should not be selected based on assumptions about
-the candidate sandbox.
-
-The retrieval implementation should remain isolated from the rest of the
-application so that the backend can be replaced with minimal impact.
+See architecture.md for the retrieval decision, its revisit conditions, and the
+isolation requirement.
 
 ## Documents
 
@@ -113,15 +128,8 @@ assessment.
 
 Keep the RAG implementation simple and explainable.
 
-Expected conceptual flow:
-
-question
-→ embedding
-→ retrieval
-→ top-k context
-→ grounded prompt
-→ Amazon Bedrock GPT-OSS
-→ structured response
+Retrieval and generation are separate concerns. The conceptual query pipeline is
+defined in rag-guidelines.md.
 
 LangChain may be used if it materially simplifies implementation, but it is
 not required.
@@ -135,7 +143,7 @@ Expose the backend through an AWS-hosted HTTP API.
 
 Preferred implementation:
 
-- Amazon API Gateway
+- Amazon API Gateway HTTP API (not a REST API)
 - AWS Lambda
 
 Required endpoints:
@@ -149,13 +157,14 @@ Use Pydantic where useful for request, response, and domain validation.
 
 ## Authentication
 
-Use a simple token-based authentication mechanism appropriate for the
-take-home scope.
+Implement the authentication flow defined in architecture.md: a bearer token
+validated by an API Gateway Lambda Authorizer.
 
-Tokens and secrets must never be hardcoded in source code.
+The token must be stored in AWS Secrets Manager or SSM Parameter Store and
+supplied to the Streamlit client through local configuration.
 
-Do not introduce Amazon Cognito unless a requirement clearly justifies the
-additional complexity.
+Tokens and secrets must never be hardcoded in source code, and token values must
+not be emitted as CDK/CloudFormation outputs.
 
 ## Local Client
 
@@ -174,11 +183,8 @@ The Streamlit application must:
 Use `boto3` for direct AWS service interactions unless another library provides
 a clear technical benefit.
 
-For AWS-specific implementation details, verify current behavior using official
-AWS documentation and the configured AWS documentation MCP server.
-
-Do not rely on remembered model IDs, deprecated APIs, or assumed service
-availability.
+Verify AWS-specific behavior as required by aws-constraints.md before
+implementing against it.
 
 ## Testing
 
@@ -190,6 +196,10 @@ coverage.
 ## Dependencies
 
 Keep dependencies minimal.
+
+Dependency-free Lambda code is not a requirement. Useful libraries such as
+Pydantic may be packaged with the function provided packaging is handled
+correctly for the Lambda runtime.
 
 Preferred baseline libraries include:
 
@@ -219,12 +229,11 @@ Use Secrets Manager, environment variables, CDK context or CDK outputs as approp
 
 ## Portability
 
-The solution may initially be developed and tested in a personal AWS account.
+Account-specific values must be supplied through the configuration mechanisms
+above so the same source code deploys to a different account by changing
+configuration only.
 
-It must remain portable so it can later be deployed to the candidate sandbox
-with minimal configuration changes.
-
-Account-specific assumptions should not be embedded in application code.
+See architecture.md for the environment portability rules.
 
 ## Engineering Principle
 

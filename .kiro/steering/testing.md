@@ -21,7 +21,7 @@ At minimum validate:
 
 Validate:
 
-- document loading,
+- the knowledge base is seeded and queryable,
 - retrieval returns relevant chunks for at least one known query,
 - sources correspond to retrieved chunks,
 - insufficient-context questions are handled safely.

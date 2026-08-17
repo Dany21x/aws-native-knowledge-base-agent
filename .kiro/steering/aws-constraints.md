@@ -90,7 +90,7 @@ Avoid logging full sensitive document contents.
 
 ## Bedrock
 
-Use OpenAI GPT-OSS through Amazon Bedrock.
+Model and API selection is defined in tech.md.
 
 Before implementing Bedrock calls, verify current:
 
@@ -148,3 +148,12 @@ uncertain about:
 - quotas,
 - pricing,
 - security recommendations.
+
+Do not rely on remembered model IDs, deprecated APIs, or assumed service
+availability.
+
+AWS documentation establishes what a service supports in general. It does not
+establish what a specific AWS account can do. Never treat documented regional
+availability as evidence of model access, IAM permissions, quotas, or service
+enablement in a particular account. Those must be confirmed against the account
+itself, and stated as unverified until they are.

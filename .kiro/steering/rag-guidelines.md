@@ -8,19 +8,23 @@ Avoid unnecessary agentic behavior.
 
 ## Query Pipeline
 
+Retrieval and generation are separate concerns. Retrieval supplies context;
+generation is a distinct Bedrock call the application controls.
+
 The conceptual query flow is:
 
 user question
 → retrieval
-→ relevant context
+→ retrieved context
 → grounded prompt
-→ Amazon Bedrock GPT-OSS
-→ structured result
+→ Bedrock Converse with GPT-OSS
+→ structured answer with sources and a grounding signal
 
-Do not assume a specific retrieval backend in steering.
+Do not assume that application code must generate query embeddings. Whether the
+application embeds the question depends on the selected retrieval backend.
 
-The exact retrieval implementation must be selected and justified in the RAG
-design specification.
+The retrieval backend is selected in architecture.md. The RAG design
+specification must document how that backend is used, not re-decide it.
 
 ## Documents
 
@@ -96,13 +100,13 @@ response format.
 
 ## Confidence
 
-Confidence must be explainable.
+Confidence represents a retrieval and grounding signal.
 
-Do not present confidence as a calibrated probability unless it has actually
-been calibrated.
+It must never be described as a calibrated model probability.
 
-Its definition should be decided after the selected retrieval backend and its
-score semantics are understood.
+Do not define the exact mathematical formula yet. The calculation will be
+selected after observing actual retrieval scores from the deployed knowledge
+base, and it must be explainable once chosen.
 
 The README must explain what the confidence or grounding signal represents and
 its limitations.
