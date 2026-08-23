@@ -101,15 +101,20 @@ Do not hardcode embedding model identifiers in domain logic.
 
 ## Retrieval
 
-Preferred backend: Amazon Bedrock Knowledge Bases with Amazon S3 Vectors.
+Selected backend: Amazon Bedrock Knowledge Bases with Amazon S3 Vectors.
 
-Fallback: FAISS with a pre-built vector index. This is a fallback only, not the
-default.
+Validated configuration: `amazon.titan-embed-text-v2:0` embeddings at 1024
+dimensions, `float32`, cosine distance, `FIXED_SIZE` chunking at 250 max tokens
+with 20% overlap.
 
-The retrieval backend is configurable so the fallback can be selected without
+An S3 Vectors index cannot change dimension, distance metric, or non-filterable
+metadata keys after creation. Changing the embedding model means replacing the
+index.
+
+The retrieval backend is configurable so a fallback can be selected without
 changing the API contract or the RAG interface.
 
-See architecture.md for the retrieval decision, its revisit conditions, and the
+See architecture.md for the selected backend, the fallback order, and the
 isolation requirement.
 
 ## Documents

@@ -1,0 +1,19 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Implement `FoundationConfig` Pydantic model in `src/common/config.py`": [
+      {
+        "executionId": "25165764-55de-4657-a08c-a45c55d66849",
+        "chatSessionId": "sess_f2f09f76-9232-44c5-aa74-9020bf0d680f",
+        "timestamp": 1787451443402
+      }
+    ],
+    "1.2 Add shared constants in `src/common/constants.py`": [
+      {
+        "executionId": "25165764-55de-4657-a08c-a45c55d66849",
+        "chatSessionId": "sess_f2f09f76-9232-44c5-aa74-9020bf0d680f",
+        "timestamp": 1787451444357
+      }
+    ]
+  }
+}

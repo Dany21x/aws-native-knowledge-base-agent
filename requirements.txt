@@ -1,0 +1,4 @@
+aws-cdk-lib==2.265.0
+constructs==10.8.1
+boto3==1.43.73
+pydantic==2.13.4
