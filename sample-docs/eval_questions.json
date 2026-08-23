@@ -1,0 +1,38 @@
+{
+  "known": [
+    {
+      "question": "How many days do customers have to request a refund after a charge?",
+      "expected_doc": "refund-billing-policy.md"
+    },
+    {
+      "question": "What uptime percentage does the Enterprise plan guarantee?",
+      "expected_doc": "service-level-agreement.md"
+    },
+    {
+      "question": "In which AWS region is customer data stored at rest?",
+      "expected_doc": "security-data-handling-faq.md"
+    },
+    {
+      "question": "What is the first step to invite a team member?",
+      "expected_doc": "onboarding-guide.md"
+    },
+    {
+      "question": "How do I escalate a Severity 1 incident?",
+      "expected_doc": "support-escalation-guide.md"
+    },
+    {
+      "question": "Which integrations does Northwind Cloud support out of the box?",
+      "expected_doc": "product-overview.pdf"
+    }
+  ],
+  "weak": [
+    {
+      "question": "What is Northwind Cloud's HIPAA compliance certification number?",
+      "reason": "absent"
+    },
+    {
+      "question": "What are Northwind Cloud's pricing tiers and their exact prices?",
+      "reason": "ambiguous"
+    }
+  ]
+}

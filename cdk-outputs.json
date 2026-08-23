@@ -1,0 +1,10 @@
+{
+  "Candidate18KbFoundationStack": {
+    "VectorBucketName": "candidate18-kb-vectors-154586926735-us-east-1",
+    "VectorIndexName": "candidate18-titan-index",
+    "KbServiceRoleArn": "arn:aws:iam::154586926735:role/Candidate18KbFoundationStack-BedrockKbRole130E07D9-tkLJOcOwYomJ",
+    "KnowledgeBaseId": "LE7N6P7LJG",
+    "DocsBucketName": "candidate18-kb-docs-154586926735-us-east-1",
+    "DataSourceId": "YBYLEZWZ1H"
+  }
+}

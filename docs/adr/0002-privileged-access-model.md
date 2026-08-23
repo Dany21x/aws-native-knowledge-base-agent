@@ -30,9 +30,12 @@ that performs privileged AWS operations.
 - Runtime AWS access happens under roles our stacks create, such as the knowledge
   base service role and the query Lambda execution role.
 - Operational steps that need privileged calls, for example `StartIngestionJob`,
-  should be reachable through a stack-created role rather than depending on the
-  developer identity. If a direct call is denied, wrap it in a small Lambda and
-  invoke that instead.
+  normally run under the identity executing the seed/verify scripts, which is
+  expected to hold the documented least-privilege permissions for those actions
+  (see the "Seed / verify identity permissions" prerequisite in the README). Only
+  as a contingency — if that identity is denied a direct call — should the step be
+  reached through a stack-created role, for example by wrapping it in a small Lambda
+  and invoking that instead. This is a fallback, not a requirement.
 
 ## Consequences
 

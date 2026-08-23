@@ -14,6 +14,307 @@
         "chatSessionId": "sess_f2f09f76-9232-44c5-aa74-9020bf0d680f",
         "timestamp": 1787451444357
       }
+    ],
+    "2.1 Create `Candidate18KbFoundationStack` skeleton driven by `FoundationConfig`": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454796146
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456381190
+      }
+    ],
+    "2.2 Provision the Docs_Bucket": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454800027
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456382187
+      }
+    ],
+    "2.3 Provision the Vector_Bucket and Vector_Index": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454803653
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456383561
+      }
+    ],
+    "2.4 Provision the least-privilege KB_Service_Role": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454806968
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456384966
+      }
+    ],
+    "2.5 Provision the Knowledge_Base and Data_Source": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454810426
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456385976
+      }
+    ],
+    "2.6 Emit CloudFormation Outputs": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787454813839
+      },
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456386991
+      }
+    ],
+    "2. Promote the validation spike into the Foundation stack (`infrastructure/stacks/foundation_stack.py`)": [
+      {
+        "executionId": "6793bb31-48ab-491b-961a-1cb1658aec25",
+        "chatSessionId": "sess_0716e163-1d8e-473f-a0ac-6b99b820988d",
+        "timestamp": 1787456387134
+      }
+    ],
+    "3. CDK app wiring (`infrastructure/app.py`)": [
+      {
+        "executionId": "74280184-61bb-4bcc-8e50-3038795e4f1b",
+        "chatSessionId": "sess_066d5d0f-1780-4d2e-8746-f2c8d5dcdaf4",
+        "timestamp": 1787506742256
+      },
+      {
+        "executionId": "74280184-61bb-4bcc-8e50-3038795e4f1b",
+        "chatSessionId": "sess_066d5d0f-1780-4d2e-8746-f2c8d5dcdaf4",
+        "timestamp": 1787518386404
+      }
+    ],
+    "3.1 Instantiate the Foundation stack with explicit name, env, and tags": [
+      {
+        "executionId": "74280184-61bb-4bcc-8e50-3038795e4f1b",
+        "chatSessionId": "sess_066d5d0f-1780-4d2e-8746-f2c8d5dcdaf4",
+        "timestamp": 1787506743134
+      },
+      {
+        "executionId": "74280184-61bb-4bcc-8e50-3038795e4f1b",
+        "chatSessionId": "sess_066d5d0f-1780-4d2e-8746-f2c8d5dcdaf4",
+        "timestamp": 1787518386224
+      }
+    ],
+    "4. Checkpoint — synth succeeds and offline structure is sane": [
+      {
+        "executionId": "1e6447b1-46b0-4230-b20a-e5d06659959c",
+        "chatSessionId": "sess_c9879abd-d8d9-43d1-8b0c-6d552900f5d2",
+        "timestamp": 1787518513532
+      },
+      {
+        "executionId": "1e6447b1-46b0-4230-b20a-e5d06659959c",
+        "chatSessionId": "sess_c9879abd-d8d9-43d1-8b0c-6d552900f5d2",
+        "timestamp": 1787518768572
+      }
+    ],
+    "5.1 Test fixture that synthesizes the stack once into `aws_cdk.assertions.Template`": [
+      {
+        "executionId": "9172c45f-ee53-4ec9-b840-39278abc6b59",
+        "chatSessionId": "sess_2c3e85a4-c463-4e14-a83f-ae6fb6b9bca6",
+        "timestamp": 1787518831695
+      },
+      {
+        "executionId": "9172c45f-ee53-4ec9-b840-39278abc6b59",
+        "chatSessionId": "sess_2c3e85a4-c463-4e14-a83f-ae6fb6b9bca6",
+        "timestamp": 1787519136243
+      }
+    ],
+    "5. Offline synth / template-assertion tests (`tests/`)": [
+      {
+        "executionId": "9172c45f-ee53-4ec9-b840-39278abc6b59",
+        "chatSessionId": "sess_2c3e85a4-c463-4e14-a83f-ae6fb6b9bca6",
+        "timestamp": 1787519136545
+      }
+    ],
+    "6.1 Author the six sample documents": [
+      {
+        "executionId": "e83e1a84-8ef1-4762-968f-1d92694dc374",
+        "chatSessionId": "sess_1177ee08-bbbc-4527-aee1-2fce8574f084",
+        "timestamp": 1787519698994
+      },
+      {
+        "executionId": "e83e1a84-8ef1-4762-968f-1d92694dc374",
+        "chatSessionId": "sess_1177ee08-bbbc-4527-aee1-2fce8574f084",
+        "timestamp": 1787520376240
+      }
+    ],
+    "6.2 Author the evaluation question set `sample-docs/eval_questions.json`": [
+      {
+        "executionId": "e83e1a84-8ef1-4762-968f-1d92694dc374",
+        "chatSessionId": "sess_1177ee08-bbbc-4527-aee1-2fce8574f084",
+        "timestamp": 1787520381523
+      },
+      {
+        "executionId": "e83e1a84-8ef1-4762-968f-1d92694dc374",
+        "chatSessionId": "sess_1177ee08-bbbc-4527-aee1-2fce8574f084",
+        "timestamp": 1787520448790
+      }
+    ],
+    "6. Sample documents and evaluation question set (`sample-docs/`)": [
+      {
+        "executionId": "e83e1a84-8ef1-4762-968f-1d92694dc374",
+        "chatSessionId": "sess_1177ee08-bbbc-4527-aee1-2fce8574f084",
+        "timestamp": 1787520452751
+      }
+    ],
+    "7.1 Implement identifier resolution and pre-upload guard": [
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787520570360
+      },
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787520837864
+      }
+    ],
+    "7.2 Implement idempotent document upload": [
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787520841598
+      },
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787521295127
+      }
+    ],
+    "7.3 Trigger ingestion and poll to a terminal state": [
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787521298933
+      },
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787521707816
+      }
+    ],
+    "7. Seed and ingestion script (`scripts/seed_knowledge_base.py`)": [
+      {
+        "executionId": "58333f64-e5ee-4c21-bacd-91d77c25b3b5",
+        "chatSessionId": "sess_62aea6b5-323c-4cfb-ab00-a7dbff849456",
+        "timestamp": 1787521707883
+      }
+    ],
+    "8.1 Implement top_k validation and Retrieve query": [
+      {
+        "executionId": "0fb960b2-599e-4ec9-aa80-2f07a04179a7",
+        "chatSessionId": "sess_98697350-3ef8-4cd2-b707-52e2cfe4886e",
+        "timestamp": 1787521869847
+      },
+      {
+        "executionId": "0fb960b2-599e-4ec9-aa80-2f07a04179a7",
+        "chatSessionId": "sess_98697350-3ef8-4cd2-b707-52e2cfe4886e",
+        "timestamp": 1787522263740
+      }
+    ],
+    "8.2 Print per-result score, source location, excerpt; handle empty results": [
+      {
+        "executionId": "0fb960b2-599e-4ec9-aa80-2f07a04179a7",
+        "chatSessionId": "sess_98697350-3ef8-4cd2-b707-52e2cfe4886e",
+        "timestamp": 1787521871194
+      },
+      {
+        "executionId": "0fb960b2-599e-4ec9-aa80-2f07a04179a7",
+        "chatSessionId": "sess_98697350-3ef8-4cd2-b707-52e2cfe4886e",
+        "timestamp": 1787522264638
+      }
+    ],
+    "8. Retrieval verification script (`scripts/verify_retrieval.py`)": [
+      {
+        "executionId": "0fb960b2-599e-4ec9-aa80-2f07a04179a7",
+        "chatSessionId": "sess_98697350-3ef8-4cd2-b707-52e2cfe4886e",
+        "timestamp": 1787522264874
+      }
+    ],
+    "9.1 Deployed-scope fixture and skip guard": [
+      {
+        "executionId": "a552723a-1ca7-4919-adcd-5efece5b6a10",
+        "chatSessionId": "sess_ce980689-81a6-4d1e-9d56-cc08a68f5341",
+        "timestamp": 1787522365322
+      },
+      {
+        "executionId": "a552723a-1ca7-4919-adcd-5efece5b6a10",
+        "chatSessionId": "sess_ce980689-81a6-4d1e-9d56-cc08a68f5341",
+        "timestamp": 1787523055685
+      }
+    ],
+    "9. Deployed-integration tests (`tests/`, skip when no KB configured)": [
+      {
+        "executionId": "a552723a-1ca7-4919-adcd-5efece5b6a10",
+        "chatSessionId": "sess_ce980689-81a6-4d1e-9d56-cc08a68f5341",
+        "timestamp": 1787523055785
+      }
+    ],
+    "10.1 Document the deploy → seed → retrieve command chain in the README": [
+      {
+        "executionId": "36479d93-9915-45c1-8b58-9a7ce83d6706",
+        "chatSessionId": "sess_a148a0df-726a-4426-8c3c-f840b48c79b7",
+        "timestamp": 1787523620471
+      },
+      {
+        "executionId": "36479d93-9915-45c1-8b58-9a7ce83d6706",
+        "chatSessionId": "sess_a148a0df-726a-4426-8c3c-f840b48c79b7",
+        "timestamp": 1787523966651
+      }
+    ],
+    "10.2 Document the sandbox limitation, provisioning-vs-runtime split, and seed permissions": [
+      {
+        "executionId": "36479d93-9915-45c1-8b58-9a7ce83d6706",
+        "chatSessionId": "sess_a148a0df-726a-4426-8c3c-f840b48c79b7",
+        "timestamp": 1787523621545
+      },
+      {
+        "executionId": "36479d93-9915-45c1-8b58-9a7ce83d6706",
+        "chatSessionId": "sess_a148a0df-726a-4426-8c3c-f840b48c79b7",
+        "timestamp": 1787523967862
+      }
+    ],
+    "10. Integration-validation command and teardown / limitation docs": [
+      {
+        "executionId": "36479d93-9915-45c1-8b58-9a7ce83d6706",
+        "chatSessionId": "sess_a148a0df-726a-4426-8c3c-f840b48c79b7",
+        "timestamp": 1787523968102
+      }
+    ],
+    "11. Final checkpoint — full offline suite passes; deployed suite runnable": [
+      {
+        "executionId": "b2208b01-1480-4da1-9a75-7c32ba0706f5",
+        "chatSessionId": "sess_e6d8f18a-f084-45dd-8da4-fda08c9efd92",
+        "timestamp": 1787524376302
+      },
+      {
+        "executionId": "b2208b01-1480-4da1-9a75-7c32ba0706f5",
+        "chatSessionId": "sess_e6d8f18a-f084-45dd-8da4-fda08c9efd92",
+        "timestamp": 1787524790538
+      }
     ]
   }
 }

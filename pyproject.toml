@@ -1,0 +1,14 @@
+[tool.pytest.ini_options]
+# Repo root is on sys.path so `import src.*` and the CDK stack package resolve
+# without an installed package. `infrastructure` is added so the stack module
+# (which lives under infrastructure/stacks/) is importable by the offline tests.
+pythonpath = [".", "infrastructure"]
+testpaths = ["tests"]
+markers = [
+    # Offline scope (Req 14.1): assertions against the synthesized CloudFormation
+    # template. Requires no deployed AWS resources and no AWS credentials.
+    "offline: tests that run against the cdk synth template only (no deployed resources)",
+    # Deployed-integration scope (Req 14.1): runs only when a deployed knowledge
+    # base is configured, and skips (does not fail) otherwise. Implemented in task 9.
+    "deployed: tests that require a deployed knowledge base; skipped when none is configured",
+]

@@ -80,3 +80,20 @@ A small, complete, secure and explainable implementation is preferred over
 a larger unfinished solution.
 
 Avoid over-engineering.
+
+## Simplicity and Scope
+
+This is a time-boxed take-home project. Prefer the simplest implementation that
+fully satisfies the documented requirements.
+
+- Do not design for hypothetical future requirements.
+- Avoid framework-level or library-level abstractions unless the current
+  requirements justify them.
+- Prefer native capabilities of existing libraries over custom wrappers,
+  parsers, validators, or helpers.
+- Introduce abstractions only when they remove real duplication or complexity
+  in the current codebase.
+- Prefer straightforward, readable code over highly defensive or overly generic
+  implementations.
+- Optimize for a clear, maintainable MVP.
+- Do not sacrifice correctness or explicit project requirements for simplicity.
