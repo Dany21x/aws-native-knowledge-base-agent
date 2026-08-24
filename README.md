@@ -5,11 +5,19 @@ data-science RAG prototype and productionizes it as an engineering-owned AWS ser
 CDK-defined infrastructure, an authenticated API, a pre-seeded sample knowledge base,
 source-grounded answers, and a local Streamlit reviewer client.
 
-The work is delivered in specs. **Spec 1 (Knowledge Base Foundation) is implemented**:
-an Amazon Bedrock Knowledge Base backed by Amazon S3 Vectors, a source-document bucket,
-a least-privilege service role, an S3 data source, sample documents, and reproducible
-seed and retrieval-verification scripts. The API Gateway / Lambda query path, the
-authorizer, generation with GPT-OSS, and the Streamlit client belong to later specs.
+The work is delivered in specs.
+
+- **Spec 1 (Knowledge Base Foundation) is implemented**: an Amazon Bedrock Knowledge
+  Base backed by Amazon S3 Vectors, a source-document bucket, a least-privilege service
+  role, an S3 data source, sample documents, and reproducible seed and
+  retrieval-verification scripts.
+- **Spec 2 (RAG Query API) is implemented**: an Amazon API Gateway HTTP API with a
+  public `GET /health` and a token-protected `POST /query`, a Lambda Authorizer that
+  validates a bearer token against AWS Secrets Manager, and a query Lambda that runs the
+  RAG workflow (Bedrock KB `Retrieve`, then a separate GPT-OSS `Converse` call) and
+  returns a grounded, sourced JSON answer with a confidence/grounding signal.
+
+The Streamlit reviewer client and the evaluation dataset belong to Spec 3.
 
 ## Prerequisites
 
@@ -137,6 +145,167 @@ blocks its own deletion:
   written during ingestion), delete all objects from it before running `cdk destroy`,
   otherwise the stack deletion will fail on the non-empty bucket.
 
+## RAG Query API: deploy → token → query → teardown
+
+Spec 2 adds a second stack, **`Candidate18RagQueryStack`**, on top of the Foundation
+stack. It provisions the HTTP API, the Lambda Authorizer, the query Lambda, their
+least-privilege roles and log groups, and the bearer-token secret. The two stacks are
+independently deployable and destroyable: the Query stack consumes the Foundation
+`KnowledgeBaseId` through configuration (an environment variable / CDK context), not a
+hard CloudFormation cross-stack export.
+
+### 1. Supply the Foundation Knowledge Base id
+
+The Query stack requires the Foundation `KnowledgeBaseId` at synth time and fails fast
+if it is absent (it is only instantiated once the id is provided, so `cdk synth` without
+it still synthesizes the Foundation stack alone). Read the id from the deployed
+Foundation stack outputs and export it:
+
+```bash
+# from the repository root; reads the KnowledgeBaseId output
+aws cloudformation describe-stacks \
+  --stack-name Candidate18KbFoundationStack \
+  --query "Stacks[0].Outputs[?OutputKey=='KnowledgeBaseId'].OutputValue" \
+  --output text
+
+export KB_KNOWLEDGE_BASE_ID=<knowledge-base-id-from-above>
+```
+
+The id may instead be supplied through CDK context
+(`-c queryApi='{"knowledgeBaseId": "<id>"}'` or `-c knowledgeBaseId=<id>`).
+
+### 2. Deploy the Query stack
+
+Deploy after the Foundation stack, naming the stack explicitly so the operation stays
+scoped to this project in a shared account:
+
+```bash
+cd infrastructure
+cdk deploy Candidate18RagQueryStack
+```
+
+On success the stack emits an `ApiInvokeUrl` CloudFormation output — the base URL of the
+HTTP API. No token, secret, or internal identifier is emitted as an output. Capture the
+URL:
+
+```bash
+export API_BASE_URL=$(aws cloudformation describe-stacks \
+  --stack-name Candidate18RagQueryStack \
+  --query "Stacks[0].Outputs[?OutputKey=='ApiInvokeUrl'].OutputValue" \
+  --output text)
+```
+
+### 3. Retrieve the bearer token
+
+CDK generates the token value into an AWS Secrets Manager secret named
+**`candidate18-rag-api-token`**; the value never appears in source, the synthesized
+template, or a stack output. Retrieve it for local client configuration — do **not**
+paste the value into the repository or commit it:
+
+```bash
+export API_TOKEN=$(aws secretsmanager get-secret-value \
+  --secret-id candidate18-rag-api-token \
+  --query SecretString --output text)
+```
+
+`API_BASE_URL` and `API_TOKEN` are the only two values a local client (the Spec 3
+Streamlit app, or `curl`) needs; the client never uses AWS credentials and never calls
+Bedrock or S3 directly.
+
+### 4. Call the API
+
+`GET /health` is public and needs no token:
+
+```bash
+curl "$API_BASE_URL/health"
+# {"status": "ok"}
+```
+
+`POST /query` requires the bearer token. Send a JSON body with a `question` (and an
+optional `top_k`, 1–10):
+
+```bash
+curl -X POST "$API_BASE_URL/query" \
+  -H "Authorization: Bearer $API_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{"question": "How long do customers have to request a refund?"}'
+```
+
+A successful call returns HTTP 200 with the documented response schema:
+
+```json
+{
+  "answer": "Customers can request a refund within 30 days of the charge.",
+  "confidence": 0.83,
+  "sources": [
+    {
+      "document_id": "refund-billing-policy.md",
+      "location": "s3://candidate18-kb-docs-<acct>-<region>/refund-billing-policy.md",
+      "score": 0.83,
+      "excerpt": "Refunds may be requested within 30 days..."
+    }
+  ],
+  "metadata": {
+    "model": "openai.gpt-oss-20b-1:0",
+    "retrieval_strategy": "bedrock-kb-s3vectors",
+    "request_id": "abc-123",
+    "latency_ms": 1420
+  }
+}
+```
+
+A request with no `Authorization` header is rejected with HTTP 401 before the Lambda
+runs; a present-but-wrong token is rejected by the authorizer. An out-of-scope question
+returns HTTP 200 with an explicit insufficient-context answer and `confidence` 0.0
+rather than a fabricated answer. Invalid input (bad JSON, missing/blank `question`,
+out-of-range `top_k`, over-length question) returns HTTP 400 naming the field, and
+upstream retrieval/generation failures return HTTP 502; error bodies carry only a
+category message and the `request_id`, never a stack trace, secret, or AWS resource
+identifier.
+
+### 5. Teardown
+
+Destroy the Query stack by naming it explicitly. Because the KB id is consumed through
+configuration rather than a hard cross-stack export, destroying either stack never
+blocks the other:
+
+```bash
+cd infrastructure
+cdk destroy Candidate18RagQueryStack
+```
+
+This removes only the Query stack's resources (HTTP API, both Lambdas, their log groups
+and roles, and the token secret) and leaves the Foundation stack and any unrelated
+stacks untouched.
+
+## The confidence / grounding signal
+
+Every `POST /query` response includes a `confidence` value in the range 0.0–1.0. It is a
+**retrieval-grounding heuristic**, not a calibrated probability of answer correctness —
+do not read it as "the model is 83% sure the answer is right."
+
+What it represents today (a deliberately provisional formula):
+
+- **0.0** when retrieval returns no usable context, i.e. the insufficient-context case.
+  The API then returns an explicit "the knowledge base does not contain enough
+  information" answer rather than generating one.
+- **Otherwise** the top retrieved chunk's raw Bedrock retrieval score, clamped into
+  `[0.0, 1.0]`. Raw Bedrock/S3 Vectors scores are not assumed to be normalized to that
+  range, so the clamp keeps the response contract valid without pretending the number is
+  calibrated.
+
+Limitations and rationale:
+
+- It is derived purely from retrieval scores; no second model or judge computes it.
+- The exact transformation is intentionally **not locked**. A richer transformation
+  (for example a min–max over the retrieved batch, or a scaled function) will be chosen
+  only after observing real retrieval scores from the deployed Knowledge Base, and then
+  documented here.
+- A configurable relevance threshold for treating low-scoring retrieval as insufficient
+  context is supported but defaults to **unused** (`None`), so only the zero-result case
+  is insufficient out of the box. A numeric default will be selected from observed
+  scores before it is enabled.
+
 ## Tests
 
 The suite is split into two scopes (see `pyproject.toml` markers):
@@ -153,8 +322,11 @@ pytest -m deployed
 
 ## Repository layout
 
-- `infrastructure/` — CDK v2 app (`app.py`) and stacks (`stacks/foundation_stack.py`)
-- `src/common/` — shared configuration model and constants
+- `infrastructure/` — CDK v2 app (`app.py`) and stacks (`stacks/foundation_stack.py`,
+  `stacks/rag_query_stack.py`)
+- `src/api/` — API adapters: the query Lambda handler and the Lambda Authorizer
+- `src/rag/` — RAG domain: retrieval, generation, grounding/confidence, orchestration
+- `src/common/` — shared configuration models, API request/response models, constants
 - `scripts/` — one-time seed and retrieval-verification utilities
 - `sample-docs/` — sample B2B SaaS documents and the evaluation question set
 - `tests/` — offline (template) and deployed-integration tests
@@ -194,8 +366,12 @@ deploys to either account by changing configuration only.
 Privileged provisioning runs through the CDK and CloudFormation execution roles, not
 the developer identity. The developer identity is only a deployment trigger; resource
 creation happens under the CloudFormation execution role, and runtime access happens
-under stack-created roles (the knowledge base service role, and Lambda execution roles
-in later specs). See `docs/adr/0002-privileged-access-model.md`.
+under stack-created roles (the knowledge base service role, and the Query stack's Lambda
+execution and authorizer roles). The Query Lambda's runtime access to Bedrock
+(`bedrock:Retrieve` on exactly the Knowledge Base, `bedrock:InvokeModel` on exactly the
+generation model) and the authorizer's read access to exactly the token secret happen
+under those stack-created roles, never the developer identity. See
+`docs/adr/0002-privileged-access-model.md`.
 
 Because provisioning and runtime use different principals, a permission denial observed
 from the developer identity is **not** evidence that the deployed roles lack the same
@@ -274,9 +450,17 @@ id, and stack name):
 }
 ```
 
-### Deferred: confidence / grounding signal
+### Generation model: configurable and verify-before-deploy
 
-This spec stops at retrieval. The confidence / grounding signal is **not** computed in
-Spec 1 and is deferred to later specs. The `Retrieve` API returns a per-result relevance
-score, which is the intended input to that signal, but the exact formula stays undefined
-until real retrieval scores from the deployed knowledge base can be observed.
+The generation model defaults to **`openai.gpt-oss-20b-1:0`** (OpenAI GPT-OSS through
+Amazon Bedrock), invoked with the Converse API and authorized by `bedrock:InvokeModel`.
+It is configurable through the `GENERATION_MODEL_ID` environment variable / `QueryConfig`
+and is never hardcoded in domain logic. The model id must be **re-verified against the
+current Bedrock model card and regional availability before deployment** rather than
+assumed from memory — documented model availability establishes what the service
+supports in general, not what a specific account can invoke.
+
+The confidence / grounding signal produced by `POST /query` is described above under
+[The confidence / grounding signal](#the-confidence--grounding-signal): a provisional
+retrieval-grounding heuristic, not a calibrated probability, whose exact transformation
+is intentionally left open until real deployed retrieval scores are observed.

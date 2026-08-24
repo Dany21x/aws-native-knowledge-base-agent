@@ -1,0 +1,325 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `QueryConfig` Pydantic model and lazy `get_config()` to `src/common/config.py`": [
+      {
+        "executionId": "153d54d3-d7e0-417f-a45e-6d424d9064e9",
+        "chatSessionId": "sess_e8641118-de0e-47f4-8798-0b62cb0ef9fd",
+        "timestamp": 1787530989591
+      },
+      {
+        "executionId": "153d54d3-d7e0-417f-a45e-6d424d9064e9",
+        "chatSessionId": "sess_e8641118-de0e-47f4-8798-0b62cb0ef9fd",
+        "timestamp": 1787531119605
+      }
+    ],
+    "1.2 Add request/response models in `src/common/api_models.py`": [
+      {
+        "executionId": "153d54d3-d7e0-417f-a45e-6d424d9064e9",
+        "chatSessionId": "sess_e8641118-de0e-47f4-8798-0b62cb0ef9fd",
+        "timestamp": 1787530990664
+      },
+      {
+        "executionId": "153d54d3-d7e0-417f-a45e-6d424d9064e9",
+        "chatSessionId": "sess_e8641118-de0e-47f4-8798-0b62cb0ef9fd",
+        "timestamp": 1787531120651
+      }
+    ],
+    "1. Shared configuration and API models (`src/common/`)": [
+      {
+        "executionId": "153d54d3-d7e0-417f-a45e-6d424d9064e9",
+        "chatSessionId": "sess_e8641118-de0e-47f4-8798-0b62cb0ef9fd",
+        "timestamp": 1787531120870
+      }
+    ],
+    "2.1 Implement retrieval in `src/rag/retrieval.py`": [
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531254902
+      },
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531433918
+      }
+    ],
+    "2.2 Implement grounding + confidence in `src/rag/grounding.py`": [
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531255821
+      },
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531434869
+      }
+    ],
+    "2.3 Implement generation in `src/rag/generation.py`": [
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531257014
+      },
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531436180
+      }
+    ],
+    "2.4 Implement orchestration in `src/rag/service.py`": [
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531441633
+      },
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531569005
+      }
+    ],
+    "2. RAG domain (`src/rag/`)": [
+      {
+        "executionId": "3f384dc5-0380-47c7-8b87-685081dde20c",
+        "chatSessionId": "sess_cb2e71e0-67ad-4ab6-ab08-5e46d3d181e9",
+        "timestamp": 1787531569075
+      }
+    ],
+    "3.1 Implement the query handler in `src/api/handler.py`": [
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787531754178
+      },
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787532081020
+      }
+    ],
+    "3.3 Implement the Lambda Authorizer in `src/api/authorizer.py`": [
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787531755176
+      },
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787532082028
+      }
+    ],
+    "3.2 Implement error mapping in the handler": [
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787532086202
+      }
+    ],
+    "3. API adapter (`src/api/`)": [
+      {
+        "executionId": "f8412140-58c0-4740-89b3-5d176eaee55a",
+        "chatSessionId": "sess_398247b7-1440-4e9d-b8d6-e0637ac5b1ad",
+        "timestamp": 1787532086312
+      }
+    ],
+    "4. Query_Stack (`infrastructure/stacks/rag_query_stack.py`)": [
+      {
+        "executionId": "b317d063-c75d-4dff-8de1-86ef12e5eba2",
+        "chatSessionId": "sess_5ff1fc11-149e-4a16-9f73-137e31bdda29",
+        "timestamp": 1787532233669
+      },
+      {
+        "executionId": "b317d063-c75d-4dff-8de1-86ef12e5eba2",
+        "chatSessionId": "sess_5ff1fc11-149e-4a16-9f73-137e31bdda29",
+        "timestamp": 1787534630030
+      }
+    ],
+    "5.1 Instantiate the Query_Stack with explicit name, env, and tags": [
+      {
+        "executionId": "6f08c9b7-83a1-467f-ab05-ed39f8d561a7",
+        "chatSessionId": "sess_b03a96ec-750b-4d39-b77f-6dd05a3c4a02",
+        "timestamp": 1787535683257
+      }
+    ],
+    "5. CDK app wiring (`infrastructure/app.py`)": [
+      {
+        "executionId": "6f08c9b7-83a1-467f-ab05-ed39f8d561a7",
+        "chatSessionId": "sess_b03a96ec-750b-4d39-b77f-6dd05a3c4a02",
+        "timestamp": 1787535683436
+      }
+    ],
+    "6. Checkpoint — synth succeeds and offline structure is sane": [
+      {
+        "executionId": "cce8b50d-e1be-4a97-a68a-ed5d5b90b630",
+        "chatSessionId": "sess_bee70e65-5ef0-4fbd-b077-238f6be0e5a2",
+        "timestamp": 1787535704423
+      },
+      {
+        "executionId": "cce8b50d-e1be-4a97-a68a-ed5d5b90b630",
+        "chatSessionId": "sess_bee70e65-5ef0-4fbd-b077-238f6be0e5a2",
+        "timestamp": 1787535967649
+      }
+    ],
+    "8.1 Document setup, token retrieval, deploy/destroy, and the confidence signal in the README": [
+      {
+        "executionId": "dc2093cf-2acc-424d-b58c-7fc315dbdf22",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787536028857
+      },
+      {
+        "executionId": "a8fa8901-5197-4b97-8bdb-e8fbe7aa9f4f",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541285375
+      }
+    ],
+    "8.2 Record ADR `docs/adr/0003-query-api-auth.md`": [
+      {
+        "executionId": "dc2093cf-2acc-424d-b58c-7fc315dbdf22",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787536032623
+      },
+      {
+        "executionId": "a8fa8901-5197-4b97-8bdb-e8fbe7aa9f4f",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541286123
+      }
+    ],
+    "4.1 Create `Candidate18RagQueryStack` skeleton driven by config": [
+      {
+        "executionId": "bc25f952-2cd5-4a98-8390-ef7806329384",
+        "chatSessionId": "sess_9598f6dd-06da-4fdf-bef3-664f4db538df",
+        "timestamp": 1787536438509
+      },
+      {
+        "executionId": "bc25f952-2cd5-4a98-8390-ef7806329384",
+        "chatSessionId": "sess_9598f6dd-06da-4fdf-bef3-664f4db538df",
+        "timestamp": 1787538854746
+      }
+    ],
+    "4.2 Provision the Token_Secret": [
+      {
+        "executionId": "a69e5fb0-5d62-4a34-bb20-1e4c2a237771",
+        "chatSessionId": "sess_9d65ee47-b18d-4241-8cd8-0c5b0f92f5a4",
+        "timestamp": 1787538865264
+      },
+      {
+        "executionId": "a69e5fb0-5d62-4a34-bb20-1e4c2a237771",
+        "chatSessionId": "sess_9d65ee47-b18d-4241-8cd8-0c5b0f92f5a4",
+        "timestamp": 1787539337835
+      }
+    ],
+    "4.4 Provision the Query Lambda and its least-privilege role": [
+      {
+        "executionId": "bf607943-6934-4782-8e2e-e9772dbbe75a",
+        "chatSessionId": "sess_258381a3-21c5-4bdc-8070-e7124b3e4d90",
+        "timestamp": 1787539740025
+      },
+      {
+        "executionId": "bf607943-6934-4782-8e2e-e9772dbbe75a",
+        "chatSessionId": "sess_258381a3-21c5-4bdc-8070-e7124b3e4d90",
+        "timestamp": 1787540038612
+      }
+    ],
+    "4.5 Provision the HTTP API, routes, integration, authorizer, and output": [
+      {
+        "executionId": "b5512e10-0d47-445a-b0ea-bc75a4faf0c0",
+        "chatSessionId": "sess_3c76bbfe-2437-4503-a38a-19505d5cb302",
+        "timestamp": 1787540056155
+      },
+      {
+        "executionId": "b5512e10-0d47-445a-b0ea-bc75a4faf0c0",
+        "chatSessionId": "sess_3c76bbfe-2437-4503-a38a-19505d5cb302",
+        "timestamp": 1787540215023
+      }
+    ],
+    "10. Final checkpoint — offline suite passes; deployed smoke runnable": [
+      {
+        "executionId": "a8fa8901-5197-4b97-8bdb-e8fbe7aa9f4f",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787540568722
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541842269
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787542454723
+      }
+    ],
+    "8. Documentation and ADR": [
+      {
+        "executionId": "a8fa8901-5197-4b97-8bdb-e8fbe7aa9f4f",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541286310
+      }
+    ],
+    "7.1 Template fixture synthesizing the Query_Stack once": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541409872
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541630141
+      }
+    ],
+    "9.1 Authenticated query smoke test with skip guard": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541410975
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541630787
+      }
+    ],
+    "7. Offline tests (`tests/offline/`)": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541630276
+      }
+    ],
+    "9. Deployed smoke test (`tests/deployed/`, skips when unconfigured)": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541630897
+      }
+    ],
+    "7.2 Mandatory API/auth behavior tests (mocked clients)": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541637753
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541818182
+      }
+    ],
+    "7.3 Property tests for stack least-privilege and cost (template assertions)": [
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541638797
+      },
+      {
+        "executionId": "88474109-92d0-4539-a237-cf17eabb715c",
+        "chatSessionId": "sess_3378edf4-a1c3-4da5-ace3-9401a5b003bb",
+        "timestamp": 1787541819277
+      }
+    ]
+  }
+}

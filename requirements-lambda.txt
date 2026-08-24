@@ -1,0 +1,9 @@
+# Runtime third-party dependencies bundled INTO the Lambda deployment package.
+#
+# Only dependencies NOT provided by the AWS Lambda python3.13 runtime belong here.
+# boto3/botocore are supplied by the runtime and must NOT be bundled; aws-cdk-lib and
+# constructs are synth-time only. pydantic v2 ships a compiled pydantic-core, so it is
+# installed via a NO-DOCKER cross-platform pip download targeting the Lambda runtime
+# (linux manylinux2014 x86_64, CPython 3.13) — see infrastructure/lambda_build.py. pip
+# resolves pydantic-core and typing-extensions automatically; do not add them here.
+pydantic==2.13.4

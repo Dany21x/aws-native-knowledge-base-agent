@@ -4,3 +4,8 @@
 
 pytest==9.1.1
 hypothesis==6.165.10
+
+# HTTP client for the deployed query API smoke test (tests/deployed, Spec 2 task 9.1).
+# Imported lazily inside the test so the credential-free scope still collects and
+# skips cleanly when the API is not configured.
+requests==2.32.5

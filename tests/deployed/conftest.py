@@ -187,25 +187,100 @@ def _resolve_deployed_kb(
 _DEPLOYED_KB = _resolve_deployed_kb()
 
 
+# ---------------------------------------------------------------------------
+# Spec 2 (rag-query-api) deployed API configuration and skip guard.
+#
+# The Spec 2 deployed smoke test (task 9.1) exercises the deployed HTTP API rather
+# than the Knowledge_Base directly, so it is signalled by a DIFFERENT configuration
+# contract -- the same two values a local client needs (design.md / README):
+#
+#   - ``API_BASE_URL`` -- the API Gateway invoke URL.
+#   - ``API_TOKEN``    -- the bearer token (retrieved from Secrets Manager by the
+#     reviewer; never stored in the repo).
+#
+# When either is absent the API-scope test skips (does not fail), mirroring the KB
+# skip guard above. Skipping is applied per-test-module below so the KB-scope tests
+# and the API-scope tests each skip on their own missing configuration rather than
+# on the other scope's.
+# ---------------------------------------------------------------------------
+
+ENV_API_BASE_URL = "API_BASE_URL"
+ENV_API_TOKEN = "API_TOKEN"  # noqa: S105 - env var NAME, not a secret value
+
+API_SKIP_REASON = (
+    "No deployed query API configured: set API_BASE_URL and API_TOKEN to a deployed "
+    "HTTP API invoke URL and its bearer token. Deployed API tests are skipped (not "
+    "failed)."
+)
+
+
+@dataclass(frozen=True)
+class DeployedApi:
+    """Resolved connection details for the deployed query API (Spec 2, task 9.1).
+
+    Carries only the invoke URL and the bearer token needed to call the public API --
+    exactly what a local client needs and nothing more (no AWS resource identifiers,
+    no credentials). The token is never logged or emitted; it is only placed in the
+    ``Authorization`` header of the outbound request.
+    """
+
+    base_url: str
+    token: str
+
+
+def _resolve_deployed_api(
+    env: Optional[Mapping[str, str]] = None,
+) -> Optional[DeployedApi]:
+    """Resolve the deployed API config from env vars, or ``None`` if not configured.
+
+    Both ``API_BASE_URL`` and ``API_TOKEN`` must be present and non-blank; if either
+    is missing the whole API scope skips. No AWS call is made -- the two values are
+    the complete client contract.
+    """
+    environ = os.environ if env is None else env
+    base_url = _clean(environ.get(ENV_API_BASE_URL)).rstrip("/")
+    token = _clean(environ.get(ENV_API_TOKEN))
+    if not base_url or not token:
+        return None
+    return DeployedApi(base_url=base_url, token=token)
+
+
+_DEPLOYED_API = _resolve_deployed_api()
+
+
 def pytest_collection_modifyitems(
     config: pytest.Config, items: list[pytest.Item]
 ) -> None:
-    """Label the whole deployed scope and skip it when no KB is configured (Req 14.1).
+    """Label the whole deployed scope and skip each test on its own missing config.
 
     Applied here in the package ``conftest`` (rather than per-module ``pytestmark``)
-    so every deployed test -- including the ones added later in subtasks 9.2-9.5 --
-    is automatically tagged ``deployed`` (selectable with ``-m deployed``) AND skips,
-    rather than fails, when no deployed Knowledge_Base is configured. Only items in
-    this ``tests/deployed`` package are affected; the offline scope is untouched.
+    so every deployed test is automatically tagged ``deployed`` (selectable with
+    ``-m deployed``) AND skips, rather than fails, when its backing resource is not
+    configured. Only items in this ``tests/deployed`` package are affected; the
+    offline scope is untouched.
+
+    The scope contains two independent contracts:
+
+    - KB-scope tests (Spec 1) skip when no Knowledge_Base is configured.
+    - API-scope tests (Spec 2, ``test_deployed_query_api``) skip when no
+      ``API_BASE_URL`` / ``API_TOKEN`` is configured.
+
+    Each test is skipped on its own missing configuration, so having one scope
+    configured does not force the other to run (or fail).
     """
     package_dir = os.path.dirname(__file__)
-    skip_marker = pytest.mark.skip(reason=SKIP_REASON)
+    kb_skip = pytest.mark.skip(reason=SKIP_REASON)
+    api_skip = pytest.mark.skip(reason=API_SKIP_REASON)
     for item in items:
         if os.path.commonpath([package_dir, str(item.fspath)]) != package_dir:
             continue
         item.add_marker(pytest.mark.deployed)
-        if _DEPLOYED_KB is None:
-            item.add_marker(skip_marker)
+        is_api_test = os.path.basename(str(item.fspath)) == "test_deployed_query_api.py"
+        if is_api_test:
+            if _DEPLOYED_API is None:
+                item.add_marker(api_skip)
+        elif _DEPLOYED_KB is None:
+            item.add_marker(kb_skip)
 
 
 @pytest.fixture(scope="session")
@@ -220,3 +295,16 @@ def deployed_kb() -> DeployedKnowledgeBase:
     if _DEPLOYED_KB is None:
         pytest.skip(SKIP_REASON)
     return _DEPLOYED_KB
+
+
+@pytest.fixture(scope="session")
+def deployed_api() -> DeployedApi:
+    """Expose the resolved deployed query API config to the Spec 2 smoke test.
+
+    Depending on this fixture guarantees ``API_BASE_URL`` / ``API_TOKEN`` are
+    configured: if they are not, the collection-time skip above already skipped the
+    test, and this fixture defensively skips too so it is safe to use directly.
+    """
+    if _DEPLOYED_API is None:
+        pytest.skip(API_SKIP_REASON)
+    return _DEPLOYED_API
