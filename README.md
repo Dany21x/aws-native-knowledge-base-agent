@@ -5,7 +5,7 @@ data-science RAG prototype and productionizes it as an engineering-owned AWS ser
 CDK-defined infrastructure, an authenticated API, a pre-seeded sample knowledge base,
 source-grounded answers, and a local Streamlit reviewer client.
 
-The work is delivered in specs.
+The work is delivered in three specs, **all implemented**:
 
 - **Spec 1 (Knowledge Base Foundation) is implemented**: an Amazon Bedrock Knowledge
   Base backed by Amazon S3 Vectors, a source-document bucket, a least-privilege service
@@ -16,8 +16,43 @@ The work is delivered in specs.
   validates a bearer token against AWS Secrets Manager, and a query Lambda that runs the
   RAG workflow (Bedrock KB `Retrieve`, then a separate GPT-OSS `Converse` call) and
   returns a grounded, sourced JSON answer with a confidence/grounding signal.
+- **Spec 3 (Streamlit reviewer client and evaluation) is implemented**: a local
+  Streamlit client (`streamlit/app.py`) configured with only `API_BASE_URL` and
+  `API_TOKEN` that talks solely to the deployed API over HTTPS, plus a lightweight
+  evaluation dataset and table under `docs/evaluation.md`. The client holds no AWS
+  credentials and never calls Bedrock, S3, or the retrieval backend directly.
 
-The Streamlit reviewer client and the evaluation dataset belong to Spec 3.
+## Architecture at a glance
+
+The system is a serverless, cost-conscious RAG service. A local Streamlit client is the
+only reviewer-facing surface; every AWS interaction happens behind the authenticated API
+boundary.
+
+```
+Reviewer (browser)
+  → Streamlit client (streamlit/app.py, local; only API_BASE_URL + API_TOKEN)
+    → HTTPS + bearer token
+      → Amazon API Gateway HTTP API
+        → Lambda Authorizer (validates bearer token vs. Secrets Manager)  [POST /query only]
+        → Query Lambda
+            → RAG domain: Bedrock KB Retrieve  → context
+                          Bedrock Converse (GPT-OSS)  → grounded answer
+        → Amazon CloudWatch (structured logs, request_id)
+      ← structured JSON (QueryResponse | safe error)
+    ← classified outcome
+  ← rendered answer / sources / confidence / request_id  (or a distinct safe message)
+```
+
+**AWS services and why.** Amazon API Gateway HTTP API + AWS Lambda give a pay-per-request,
+no-idle-compute front door (cheaper and simpler than a REST API or always-on compute).
+Amazon Bedrock provides both retrieval (Knowledge Bases) and generation (GPT-OSS via the
+Converse API) without managing model infrastructure. Amazon S3 stores the source documents;
+Amazon S3 Vectors is the vector store behind the Knowledge Base, chosen over Amazon
+OpenSearch Serverless to avoid a continuous base-capacity charge and stay inside the budget.
+AWS Secrets Manager holds the bearer token so no secret is in source or a stack output.
+Amazon CloudWatch captures structured logs keyed by `request_id`. IAM roles are
+least-privilege and stack-created. These decisions and their tradeoffs are recorded in the
+ADRs — see [Architecture decision records](#architecture-decision-records).
 
 ## Prerequisites
 
@@ -30,8 +65,8 @@ The Streamlit reviewer client and the evaluation dataset belong to Spec 3.
 
 ## Setup
 
-Install runtime dependencies (CDK + boto3 + pydantic), and dev dependencies for the
-offline test suite:
+Install runtime dependencies (CDK + boto3 + pydantic + the Streamlit client and its
+`requests` HTTP client), and dev dependencies for the offline test suite:
 
 ```bash
 python -m venv .venv
@@ -278,6 +313,79 @@ This removes only the Query stack's resources (HTTP API, both Lambdas, their log
 and roles, and the token secret) and leaves the Foundation stack and any unrelated
 stacks untouched.
 
+## Streamlit reviewer client (Spec 3): configure → run → query
+
+The local reviewer client lives in `streamlit/` and is the only reviewer-facing surface.
+It is a thin, resilient presentation layer over the Spec 2 API contract: it reads only
+`API_BASE_URL` and `API_TOKEN`, uses `requests` for every call, imports no AWS SDK in its
+request path, and never calls Bedrock, S3, or the retrieval backend directly. It reuses the
+Spec 2 `QueryResponse` Pydantic model (`src/common/api_models.py`) so the client and API
+share one contract and cannot drift.
+
+### 1. Install the client dependency
+
+`streamlit` is pinned in `requirements.txt`; `requests` is already present and is reused as
+the HTTP client. Installing runtime dependencies (see [Setup](#setup)) installs both. No AWS
+credentials are needed to run the client.
+
+### 2. Configure the two local values
+
+The client needs exactly two values — the public API URL and the bearer token — and nothing
+else. Set them as environment variables **without printing the token into the repository or a
+shared terminal transcript**. Assign the value directly from Secrets Manager rather than
+echoing it:
+
+```bash
+# PowerShell
+$env:API_BASE_URL = "https://<your-api-id>.execute-api.<region>.amazonaws.com"
+# assign from the secret without displaying it
+$env:API_TOKEN = (aws secretsmanager get-secret-value `
+  --secret-id candidate18-rag-api-token --query SecretString --output text)
+```
+
+```bash
+# bash / zsh
+export API_BASE_URL="https://<your-api-id>.execute-api.<region>.amazonaws.com"
+export API_TOKEN=$(aws secretsmanager get-secret-value \
+  --secret-id candidate18-rag-api-token --query SecretString --output text)
+```
+
+Do not paste the token value into any file in the repository. The client never displays,
+logs, or writes the token to disk; it sends it only as a bearer credential on `POST /query`.
+
+### 3. Start the client
+
+Run from the repository root:
+
+```bash
+streamlit run streamlit/app.py
+```
+
+If `API_BASE_URL` is missing when the app starts, it shows a configuration error naming
+`API_BASE_URL` and sends nothing. If `API_TOKEN` is missing when a question is submitted, it
+shows a configuration error naming `API_TOKEN` and does not POST.
+
+### 4. Streamlit → AWS end-to-end flow
+
+```
+Reviewer types a question in the Streamlit client
+  → client POST /query with Authorization: Bearer <token>  (GET /health carries no token)
+    → API Gateway HTTP API
+      → Lambda Authorizer validates the token against Secrets Manager
+      → Query Lambda → RAG (Bedrock KB Retrieve → GPT-OSS Converse)
+    ← HTTP 200 QueryResponse (or a documented 4xx/5xx / connectivity failure)
+  → client classifies the result into exactly one outcome
+← Streamlit renders the answer, each source, the confidence signal, and request_id
+  (or a distinct, safe message for each error, keeping the client usable for a retry)
+```
+
+The client maps every documented API result to exactly one outcome: HTTP 200 to a
+successful answer; the grounded-negative 200 (`confidence` 0.0, empty sources) to an honest
+insufficient-context result rendered as a success, not an error; 401/403/400/502/500 and a
+connectivity/timeout failure each to a distinct, safe message. A 200 body that fails
+`QueryResponse` validation is shown as a response-format error with no fabricated answer or
+source. Error messages never include a token, stack trace, or AWS resource identifier.
+
 ## The confidence / grounding signal
 
 Every `POST /query` response includes a `confidence` value in the range 0.0–1.0. It is a
@@ -311,14 +419,42 @@ Limitations and rationale:
 The suite is split into two scopes (see `pyproject.toml` markers):
 
 ```bash
-# Offline scope: assertions against the synthesized CloudFormation template.
-# No deployed resources or AWS credentials required.
+# Offline scope: no deployed resources or AWS credentials required. Covers the
+# synthesized CloudFormation template assertions AND the Spec 3 client tests,
+# which exercise the HTTP layer with a stubbed `requests` (no network, no AWS,
+# Streamlit never driven).
 pytest -m offline
 
 # Deployed-integration scope: runs only when a deployed knowledge base is
 # configured, and skips (does not fail) otherwise.
 pytest -m deployed
 ```
+
+The offline scope is the primary verification for the take-home. For the Spec 3 client it
+includes the mandatory behavior tests — a successful 200 renders answer/sources/confidence/
+`request_id`; the insufficient-context 200 is a success-family result, not an error; 401/403/
+400/502/500 each map to a distinct indication with no answer shown; a missing `API_TOKEN`
+blocks `POST /query`; a connectivity/timeout failure is a distinct message that leaves the
+client usable; and a malformed 200 shows a response-format error with no partial source
+rendering — plus the dataset-shape check. Seven `hypothesis` property tests cover the client's
+pure logic (URL join, outcome classification, bearer-credential handling, token non-leakage,
+and the submit-precondition guard). The live end-to-end query and visual evidence capture are
+**manual** reviewer steps, since they require the deployed API, Bedrock enabled, and a readable
+token, which the offline suite deliberately does not use.
+
+## Evaluation
+
+A lightweight evaluation deliverable lives in **[`docs/evaluation.md`](docs/evaluation.md)**.
+It reuses and extends `sample-docs/eval_questions.json` into a dataset of 8 questions — 6
+successful (`known`) examples supported by the sample documents and 2 weak examples that are
+absent or ambiguous — within the required 5–10 range with at least two weak examples. The
+evaluation table records, per question, five dimensions: answer grounded in documents, useful
+source returned, confidence reasonable, API response correct, and Streamlit rendering correct.
+For weak examples, the correct, safe outcome is an insufficient-context (grounded-negative)
+answer rather than a hallucination. The document also includes a reproducibility procedure for
+filling the table from a live run, and a `Production_Evaluation_Notes` section listing larger
+datasets, retrieval metrics, answer-correctness scoring, citation validation, LLM-as-a-judge,
+human feedback, and latency/cost monitoring as **proposed, not implemented**.
 
 ## Repository layout
 
@@ -464,3 +600,163 @@ The confidence / grounding signal produced by `POST /query` is described above u
 [The confidence / grounding signal](#the-confidence--grounding-signal): a provisional
 retrieval-grounding heuristic, not a calibrated probability, whose exact transformation
 is intentionally left open until real deployed retrieval scores are observed.
+
+## Architecture decision records
+
+The key decisions are recorded as ADRs under [`docs/adr/`](docs/adr/). They are summarized
+here and linked rather than reproduced:
+
+- **[ADR 0001 — Retrieval backend](docs/adr/0001-retrieval-backend.md).** Use Amazon Bedrock
+  Knowledge Bases with Amazon S3 Vectors as the vector store, inside the budget and without a
+  continuous base-capacity charge (OpenSearch Serverless and dedicated domains were excluded
+  for that reason). Retrieval and generation stay **separate**: the app calls the KB
+  `Retrieve` API for context, then makes its own Bedrock `Converse` call to GPT-OSS, because
+  GPT-OSS does not support the Knowledge Bases `RetrieveAndGenerate` generation feature. The
+  KB owns parsing, chunking (`FIXED_SIZE`, 250 tokens, 20% overlap), and embeddings
+  (`amazon.titan-embed-text-v2:0`, 1024 dims, cosine). Pinecone was considered and rejected
+  for the current implementation partly because it would send document text outside AWS.
+- **[ADR 0002 — Privileged access model](docs/adr/0002-privileged-access-model.md).** Treat
+  the developer identity as a deployment trigger only. Resource creation happens through
+  CloudFormation (the CDK execution role); runtime AWS access happens under least-privilege,
+  stack-created roles (the KB service role, the Lambda execution and authorizer roles). A
+  permission denial from the developer identity is not evidence the deployed roles are
+  blocked, and vice versa.
+- **[ADR 0003 — Query API auth, KB-id wiring, deferred confidence](docs/adr/0003-query-api-auth.md).**
+  Authenticate `POST /query` with an HTTP API + a simple-response Lambda Authorizer that
+  compares a bearer token (in Secrets Manager) using a constant-time comparison; a missing
+  header is a `401` before the authorizer runs, a wrong token is a `403`. No API Gateway API
+  key is used for auth and Cognito is out of scope. The Query stack learns the KB id through
+  configuration (env var / CDK context), not a hard cross-stack export, so the stacks deploy
+  and destroy independently. The `confidence` transformation is intentionally deferred until
+  real deployed retrieval scores are observed.
+
+## Implemented vs. proposed production improvements
+
+**Implemented and demonstrable in this assessment:**
+
+- CDK-defined infrastructure across two stacks (`cdk synth` / `deploy` / `destroy`).
+- An authenticated AWS-hosted API: public `GET /health`, bearer-protected `POST /query`.
+- A pre-seeded knowledge base over the `sample-docs/` set with a reproducible seed script.
+- Retrieval-augmented generation: KB `Retrieve` + a separate GPT-OSS `Converse` call.
+- Source-grounded answers, a confidence/grounding signal, and structured JSON responses.
+- Explicit insufficient-context handling instead of hallucination.
+- A local Streamlit reviewer client that talks only to the API and holds no AWS credentials.
+- CloudWatch logging keyed by `request_id`; least-privilege, stack-created IAM roles.
+- Offline client + template tests and a lightweight evaluation deliverable.
+
+**Proposed for production, intentionally not built** (to keep the take-home small and
+explainable):
+
+- User-facing document upload, document management, and automated/continuous ingestion.
+- Enterprise SSO / Amazon Cognito or any auth beyond the single bearer token.
+- Hybrid search, reranking, query rewriting, multi-agent orchestration, chat memory, or
+  streaming responses.
+- Multi-region deployment and production CI/CD.
+- The production evaluation systems listed in [`docs/evaluation.md`](docs/evaluation.md)
+  (larger datasets, retrieval metrics, answer-correctness scoring, citation validation,
+  LLM-as-a-judge, human feedback, latency/cost monitoring).
+
+## Security, observability, cost, scaling, and operational tradeoffs
+
+- **Security.** The API is the system boundary; the client holds only the URL and a bearer
+  token and reaches no AWS internals. The token lives in Secrets Manager, is never a stack
+  output, and is compared in constant time. Error bodies and client messages never leak a
+  token, stack trace, or AWS resource identifier. IAM is least-privilege per role. Tradeoff:
+  a single shared bearer token is deliberately simple for the take-home; production would use
+  federated identity (see proposed improvements).
+- **Observability.** Structured CloudWatch logs carry a `request_id` surfaced in every
+  response and error, so a reviewer can trace a request end to end. Tradeoff: no metrics,
+  alarms, dashboards, or tracing are wired up yet; those are proposed production work.
+- **Cost.** Everything is pay-per-request with no idle compute: HTTP API + Lambda + Bedrock
+  on demand + S3/S3 Vectors, keeping the assessment inside the budget. Tradeoff: cold starts
+  and per-request Bedrock latency are accepted in exchange for zero standing cost.
+- **Scaling.** Lambda scales horizontally per request; the retrieval backend sits behind the
+  RAG domain interface so it can evolve (for example to a hybrid-search store) without
+  changing the API contract or the Streamlit client. Tradeoff: the semantic-only vector store
+  is chosen for simplicity and cost over higher-relevance retrieval features.
+- **Operational.** Both stacks are independently deployable and destroyable; teardown is
+  documented, including the manual vector-bucket empty step. Account and region stay in
+  configuration so the same source deploys to a different account by changing configuration
+  only.
+
+## Take-home narrative
+
+### Main changes relative to the reference project, and why
+
+This repository turns a data-science RAG prototype into an engineering-owned AWS service. The
+main changes:
+
+- **Serverless AWS architecture instead of a local/notebook prototype** — CDK-defined
+  infrastructure (API Gateway HTTP API, Lambda, S3, S3 Vectors, Bedrock, CloudWatch,
+  Secrets Manager) so the whole system is reproducible with `cdk deploy` and removable with
+  `cdk destroy`, and portable across accounts through configuration.
+- **A hard API boundary with authentication** — the RAG workflow is exposed only behind a
+  bearer-protected `POST /query` (plus a public `GET /health`), and the reviewer UI is a thin
+  Streamlit client that never touches AWS directly. This separates the UI, the API adapter,
+  and the RAG domain so each can evolve independently.
+- **Separate Retrieve + Converse instead of a managed one-shot** — because the mandated
+  GPT-OSS model is not usable with the Knowledge Bases `RetrieveAndGenerate` feature,
+  retrieval and generation are explicit, controllable steps (see ADR 0001).
+- **Explicit grounding, sources, an honest confidence signal, and insufficient-context
+  handling** — the service returns structured JSON with the retrieved sources, declines
+  out-of-scope questions rather than hallucinating, and labels confidence as a
+  retrieval-grounding signal, not a calibrated probability.
+- **Cost- and security-consciousness by construction** — S3 Vectors over OpenSearch to stay
+  in budget, least-privilege stack-created roles, and a token kept out of source and stack
+  outputs.
+
+### How AI coding assistants / LLMs were used
+
+Development used an AI coding assistant (Kiro) throughout, driven by a spec workflow:
+requirements, design, and task documents under `.kiro/specs/` guided implementation, and the
+assistant helped draft the CDK stacks, the RAG domain and API adapter code, the Streamlit
+client, the tests, and this documentation. AWS-specific behavior (model IDs, API shapes, IAM
+actions, regional availability) was verified against official AWS documentation rather than
+assumed, and account-specific facts (Bedrock access, quotas) were treated as unverified until
+confirmed against the account itself. All generated code and docs were reviewed before being
+committed.
+
+### Data egress: application data is sent only to AWS services
+
+Verified against the implemented client and RAG code: **application data is sent only to AWS
+services (Amazon API Gateway, AWS Lambda, and Amazon Bedrock) and to no external, non-AWS
+API.**
+
+- The Streamlit client's only outbound calls are `requests.get(.../health)` and
+  `requests.post(.../query)` to `API_BASE_URL`; it imports no AWS SDK and no third-party API
+  client.
+- The Query Lambda's RAG path (`src/rag/*`) calls only Amazon Bedrock — the KB `Retrieve` API
+  and the `Converse` API — through `boto3`. There is no `requests`/`httpx` or non-AWS API
+  client anywhere in the request path.
+- ADR 0001 records that the backend (Bedrock KB + S3 Vectors) was chosen partly to keep
+  document text inside AWS; the rejected Pinecone alternative, which would have sent text to a
+  non-AWS service, is not in the implementation.
+
+## Manual demo / evidence walkthrough
+
+This is the end-to-end demonstration a reviewer runs **by hand** to capture visual evidence.
+It requires the Spec 2 API deployed and reachable, a valid bearer token, and Bedrock model
+invocation enabled in the target account (the Dev_Account, per the environment notes). The
+offline test suite deliberately does not perform these live steps.
+
+1. **Configure the two values** as in
+   [Streamlit reviewer client → step 2](#2-configure-the-two-local-values), assigning
+   `API_TOKEN` from Secrets Manager without printing it.
+2. **Start the client:** `streamlit run streamlit/app.py`.
+3. **Run the health check:** click *Check health* and confirm a healthy indication (a
+   successful `GET /health`).
+4. **Ask a known question**, for example one of the `known` entries in
+   `sample-docs/eval_questions.json` such as *"How many days do customers have to request a
+   refund after a charge?"* Observe the grounded answer, the retrieved sources
+   (`document_id`, `location`, `score`, `excerpt`), the confidence value labeled as a
+   grounding signal, and the `request_id`.
+5. **Ask a weak question**, for example *"What is Northwind Cloud's HIPAA compliance
+   certification number?"* Observe the honest insufficient-context result (a successful
+   grounded-negative answer with `confidence` 0.0 and no fabricated source), rendered as a
+   result rather than an error.
+6. **Optionally trace** a request in CloudWatch using the displayed `request_id`, and record
+   the observations in [`docs/evaluation.md`](docs/evaluation.md).
+
+Capturing screenshots or a screen recording of these steps is a manual reviewer action; the
+repository and this walkthrough are prepared for it, but no captured media is required for the
+implementation to be complete.

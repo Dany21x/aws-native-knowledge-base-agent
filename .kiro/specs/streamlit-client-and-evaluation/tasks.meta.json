@@ -1,0 +1,366 @@
+{
+  "pbtResults": {},
+  "executionHistory": {
+    "1.1 Add `streamlit` to the project dependencies": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551230676
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551242016
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551400985
+      }
+    ],
+    "2.1 Implement env-config readers and presence checks": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551230839
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551406113
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551570468
+      }
+    ],
+    "3.1 Implement `build_url` and the `HttpResult` / `TransportError` types": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551230969
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551407430
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551573013
+      }
+    ],
+    "3.3 Implement `health()` and `query()` over stubbable `requests`": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231070
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551577151
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551838772
+      }
+    ],
+    "4.1 Implement `OutcomeKind`, `ClientOutcome`, and `classify_health`": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231159
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551578225
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551839851
+      }
+    ],
+    "4.3 Implement `classify_query` reusing the Spec 2 `QueryResponse` model": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231251
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551858987
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787552010869
+      }
+    ],
+    "5.1 Implement the app: config gate, health control, question input, outcome dispatch": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231416
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787552017345
+      },
+      {
+        "executionId": "a8205fe3-a7f6-424a-91d6-574ca511964a",
+        "chatSessionId": "sess_2c1a5cd5-93e8-4248-8acd-f5bd57f39a74",
+        "timestamp": 1787579114776
+      }
+    ],
+    "6. Checkpoint — client modules complete, offline tests pass": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231545
+      }
+    ],
+    "7.1 Successful 200 rendering test (stubbed `requests`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231635
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579613646
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582155736
+      }
+    ],
+    "7.2 Insufficient-context 200 test": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231736
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579614611
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582156677
+      }
+    ],
+    "7.3 Distinct error-mapping test": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231835
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579615986
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582158036
+      }
+    ],
+    "7.4 Missing-token-blocks-POST test": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231918
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579617025
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582160346
+      }
+    ],
+    "7.5 Connectivity/timeout resilience test": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551231999
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579618344
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582160486
+      }
+    ],
+    "7.6 Malformed-200 test": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232118
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787579619234
+      },
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582161518
+      }
+    ],
+    "8.1 Reuse and extend the evaluation dataset in place": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232244
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551242761
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551402040
+      }
+    ],
+    "8.2 Dataset-shape test (`tests/offline/`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232323
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551408447
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551571967
+      }
+    ],
+    "9.1 Create `docs/evaluation.md` with the table, procedure, and production notes": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232417
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551860019
+      },
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787552012054
+      }
+    ],
+    "10.1 Update the README for the complete three-spec implementation": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232505
+      }
+    ],
+    "10.2 Add the take-home narrative and the manual demo walkthrough": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232628
+      }
+    ],
+    "11. Final checkpoint — offline suite green; manual end-to-end demo documented": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551232739
+      }
+    ],
+    "1. Dependency wiring for the client": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551401085
+      }
+    ],
+    "2. Local configuration (`streamlit/config.py`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551570580
+      }
+    ],
+    "8. Evaluation dataset (`sample-docs/eval_questions.json`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551572084
+      }
+    ],
+    "3. Transport layer (`streamlit/api_client.py`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787551839037
+      }
+    ],
+    "4. Response classification (`streamlit/outcomes.py`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787552011006
+      }
+    ],
+    "9. Evaluation documentation (`docs/evaluation.md`)": [
+      {
+        "executionId": "2eb3179b-345f-4a87-b5af-bb3a13fe5868",
+        "chatSessionId": "sess_231e4936-9e6d-4b41-b1f8-4b7a79457fb3",
+        "timestamp": 1787552012167
+      }
+    ],
+    "5. Streamlit UI (`streamlit/app.py`)": [
+      {
+        "executionId": "a8205fe3-a7f6-424a-91d6-574ca511964a",
+        "chatSessionId": "sess_2c1a5cd5-93e8-4248-8acd-f5bd57f39a74",
+        "timestamp": 1787577938580
+      },
+      {
+        "executionId": "a8205fe3-a7f6-424a-91d6-574ca511964a",
+        "chatSessionId": "sess_2c1a5cd5-93e8-4248-8acd-f5bd57f39a74",
+        "timestamp": 1787579114891
+      }
+    ],
+    "7. Mandatory offline client tests (`tests/offline/`)": [
+      {
+        "executionId": "dbfd59ea-ed06-4cd8-9c0f-e600309e5cea",
+        "chatSessionId": "sess_87881abc-72f7-4e53-b793-dd41fbdb98d0",
+        "timestamp": 1787582161650
+      }
+    ]
+  }
+}

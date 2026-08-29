@@ -2,3 +2,8 @@ aws-cdk-lib==2.265.0
 constructs==10.8.1
 boto3==1.43.73
 pydantic==2.13.4
+
+# Local Streamlit reviewer client (runtime deliverable a reviewer runs locally).
+# `requests` is the HTTP client and is already pinned in requirements-dev.txt; the
+# client path uses no AWS SDK.
+streamlit==1.50.0
