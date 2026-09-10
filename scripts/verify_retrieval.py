@@ -15,18 +15,7 @@ Design reference: ``.kiro/specs/knowledge-base-foundation/design.md`` ("Retrieva
 verification script" and "Retrieve result shape"). Requirements: 7.1, 7.2, 7.4,
 7.5, 7.6, 7.7.
 
-This file implements tasks 8.1 and 8.2:
-
-- 8.1: read the Knowledge_Base id from stack outputs/config/env (never hardcoded),
-  read ``retrieval_top_k`` from ``FoundationConfig``, reject a ``top_k`` outside
-  1-100 with an error naming the value BEFORE any query (Req 7.7), and call
-  ``Retrieve`` with ``numberOfResults=top_k`` for known eval questions (Req 7.1).
-- 8.2: print each result's score, source location, and content excerpt (Req 7.2,
-  7.4, 7.5); if zero results are returned, report an insufficient result indicating
-  the index is not yet populated rather than success (Req 7.6).
-
-Never emit tokens, credentials, or secrets in any output (mirrors the seed script's
-Req 6.11 discipline).
+This file implements tasks 8.1 and 8.2
 """
 
 from __future__ import annotations
@@ -47,17 +36,6 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 from src.common.config import FoundationConfig  # noqa: E402  (import after sys.path bootstrap)
-
-__all__ = [
-    "TopKValidationError",
-    "InsufficientResultsError",
-    "validate_top_k",
-    "resolve_knowledge_base_id",
-    "load_known_questions",
-    "retrieve",
-    "verify_question",
-    "main",
-]
 
 # The deployed stack name. Defined explicitly in infrastructure/app.py so
 # `cdk destroy` is safe in the shared account; used here as the default source of
@@ -116,26 +94,10 @@ class InsufficientResultsError(Exception):
 
 
 def validate_top_k(value: int) -> int:
-    """Return ``value`` if it is within the inclusive range 1-100, else raise (Req 7.7).
-
-    This is an explicit guard so that a ``top_k`` supplied directly to
-    :func:`retrieve` is validated regardless of how it was obtained -- even though
-    constructing :class:`~src.common.config.FoundationConfig` already enforces the
-    same bounds on ``retrieval_top_k``. The error names the offending value and is
-    raised before any query is issued.
-
-    :param value: Requested number of results.
-    :raises TopKValidationError: if ``value`` is outside ``[1, 100]``.
-    """
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Validate that top_k is within the allowed range."""
+    if not TOP_K_MIN <= value <= TOP_K_MAX:
         raise TopKValidationError(
-            f"top_k must be an integer within [{TOP_K_MIN}, {TOP_K_MAX}]; "
-            f"got {value!r}."
-        )
-    if value < TOP_K_MIN or value > TOP_K_MAX:
-        raise TopKValidationError(
-            f"top_k {value} is outside the allowed inclusive range "
-            f"[{TOP_K_MIN}, {TOP_K_MAX}]; no query was issued."
+            f"top_k must be between {TOP_K_MIN} and {TOP_K_MAX}; got {value}."
         )
     return value
 
@@ -227,17 +189,7 @@ def resolve_knowledge_base_id(
 def load_known_questions(
     eval_questions_file: Path = EVAL_QUESTIONS_FILE,
 ) -> list[str]:
-    """Return the list of known-question strings from the eval question set.
-
-    The eval file has shape ``{"known": [{"question", "expected_doc"}], "weak": [...]}``;
-    only the ``known`` questions are used to verify retrieval (they have explicit
-    answers in the sample documents).
-
-    :param eval_questions_file: Path to ``eval_questions.json`` (defaults to the
-        repo's ``sample-docs/eval_questions.json``).
-    :raises FileNotFoundError: if the eval question file is absent.
-    :raises ValueError: if the file contains no known questions.
-    """
+    """Load non-empty questions from the ``known`` section of the evaluation file."""
     data = json.loads(eval_questions_file.read_text(encoding="utf-8"))
     questions = [
         q["question"]
@@ -260,8 +212,6 @@ def retrieve(
     """Query the Bedrock Agent Runtime ``Retrieve`` operation for ``query_text``.
 
     Validates ``top_k`` against the inclusive range 1-100 BEFORE issuing the query
-    (Req 7.7), then calls ``retrieve`` with ``numberOfResults=top_k`` (Req 7.1) and
-    returns the raw ``retrievalResults`` list (possibly empty).
 
     :param knowledge_base_id: Target Knowledge_Base id (a resolved, non-secret id).
     :param query_text: The question to retrieve context for.
@@ -272,7 +222,7 @@ def retrieve(
     :returns: The ``retrievalResults`` list from the Retrieve response.
     :raises TopKValidationError: if ``top_k`` is outside ``[1, 100]``.
     """
-    # Reject an out-of-bounds top_k before any query is issued (Req 7.7).
+    
     validate_top_k(top_k)
 
     client = bedrock_agent_runtime_client
@@ -330,12 +280,6 @@ def verify_question(
 ) -> list[dict[str, Any]]:
     """Retrieve for one question and print each result's score, source, and excerpt.
 
-    Prints, per returned result, the retrieval score, the source location (e.g.
-    ``location.s3Location.uri``), and a content excerpt (Req 7.2, 7.4, 7.5). If zero
-    results are returned, raises :class:`InsufficientResultsError` so the caller
-    reports an insufficient result indicating the index is not yet populated, rather
-    than success (Req 7.6).
-
     :returns: The list of retrieval results (non-empty on success).
     :raises TopKValidationError: if ``top_k`` is outside ``[1, 100]``.
     :raises InsufficientResultsError: if the query returns zero results.
@@ -349,15 +293,13 @@ def verify_question(
     )
 
     if not results:
-        # Zero chunks: the index is not yet populated (ingestion has not run/completed).
-        # Report an insufficient result rather than success (Req 7.6).
         raise InsufficientResultsError(
-            f"INSUFFICIENT: query returned zero results for {question!r}. "
-            "The vector index is not yet populated -- run the seed/ingestion step "
-            "and wait for it to complete before verifying retrieval."
+            f"No retrieval results for {question!r}. "
+            "Ensure ingestion completed successfully."
         )
 
     logger.info("Returned %d result(s):", len(results))
+
     for i, result in enumerate(results, start=1):
         score = result.get("score")
         logger.info(
@@ -407,11 +349,9 @@ def _parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 def main(argv: Optional[list[str]] = None) -> int:
     """CLI entry point. Returns a process exit code (0 success, non-zero failure).
 
-    Resolves the Knowledge_Base id (8.1), determines ``top_k`` from ``--top-k`` or the
-    resolved ``FoundationConfig.retrieval_top_k`` and validates it before any query
+    Resolves the Knowledge_Base id (8.1), determines ``top_k`` and validates it before any query
     (Req 7.7), loads the known evaluation questions, then queries Retrieve and prints
-    per-result score/source/excerpt for each (8.2). An out-of-bounds top_k, a missing
-    Knowledge_Base id, or a zero-result (insufficient) query each map to a non-zero exit.
+    per-result score/source/excerpt for each (8.2)
     """
     logging.basicConfig(
         level=logging.INFO,
@@ -420,11 +360,11 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = _parse_args(argv)
 
     # Determine top_k: explicit --top-k wins, otherwise the resolved config default.
-    if args.top_k is not None:
-        top_k = args.top_k
-    else:
-        config = FoundationConfig.from_context()
-        top_k = config.retrieval_top_k
+    top_k = (
+        args.top_k
+        if args.top_k is not None
+        else FoundationConfig.from_context().retrieval_top_k
+    )
 
     # Reject an out-of-bounds top_k naming the value, BEFORE any query (Req 7.7).
     try:
@@ -462,7 +402,6 @@ def main(argv: Optional[list[str]] = None) -> int:
             verify_question(knowledge_base_id, question, top_k)
         except InsufficientResultsError as exc:
             # Zero results for this question: report and keep the failing signal
-            # so the overall run exits non-zero (Req 7.6).
             logger.error("%s", exc)
             insufficient += 1
 

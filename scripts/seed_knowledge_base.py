@@ -8,20 +8,6 @@ docs bucket and ``bedrock-agent:StartIngestionJob`` on the data source.
 
 Design reference: ``.kiro/specs/knowledge-base-foundation/design.md`` ("Seed
 script"). Requirements: 6.1-6.11.
-
-This file is built incrementally across tasks 7.1-7.3:
-
-- 7.1 (done): identifier resolution + pre-upload guard.
-- 7.2 (done): idempotent document upload.
-- 7.3 (done): StartIngestionJob + polling to a terminal state.
-
-Identifier resolution reads the Docs_Bucket name, Knowledge_Base id, and Data_Source
-id from CloudFormation stack outputs (via ``describe_stacks``) or explicit config/env
--- never hardcoded -- and if any is missing/empty, reports which one and exits
-non-zero BEFORE any upload (Req 6.2, 6.3). Document upload writes each file in
-``sample-docs/`` to the docs bucket with a stable key equal to the filename, so
-re-runs overwrite in place and leave exactly one copy per document (Req 6.4, 6.5).
-Never emit tokens, credentials, or secrets in any output (Req 6.11).
 """
 
 from __future__ import annotations
@@ -35,21 +21,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Mapping, Optional
 
-__all__ = [
-    "ResolvedIdentifiers",
-    "MissingIdentifierError",
-    "NoDocumentsError",
-    "IngestionError",
-    "resolve_identifiers",
-    "upload_documents",
-    "run_ingestion",
-    "main",
-]
-
-# The deployed stack name. Defined explicitly in infrastructure/app.py so
-# `cdk destroy` is safe in the shared account; used here as the default source of
-# stack outputs. Overridable via --stack-name or the KB_STACK_NAME env var so the
-# same script works across accounts/deployments (Req 8 portability).
+# The deployed stack name. Defined explicitly in infrastructure/app.py
 DEFAULT_STACK_NAME = "Candidate18KbFoundationStack"
 
 # CloudFormation output keys emitted by the Foundation stack (see
@@ -74,9 +46,7 @@ ENV_DATA_SOURCE_ID = "KB_DATA_SOURCE_ID"
 SAMPLE_DOCS_DIR = Path(__file__).resolve().parent.parent / "sample-docs"
 
 # Only these file types are business documents to ingest into the knowledge base
-# corpus. Evaluation artifacts (e.g. ``eval_questions.json``) live alongside the
-# documents in ``sample-docs/`` but must NOT be ingested: they are not corpus
-# content and would leak evaluation questions into retrieval results.
+# corpus. 
 DOCUMENT_EXTENSIONS = frozenset({".md", ".pdf", ".txt"})
 
 # Bedrock ingestion job terminal states (see IngestionJob "status" valid values:
@@ -208,6 +178,7 @@ def resolve_identifiers(
     """
     environ = os.environ if env is None else env
 
+    # Get stack outputs
     outputs = _load_stack_outputs(stack_name, region, cfn_client)
 
     docs_bucket = _clean(environ.get(ENV_DOCS_BUCKET)) or _clean(
@@ -257,16 +228,9 @@ def upload_documents(
 
     Each object key equals the source filename, so the key is stable across runs.
     S3 ``PutObject`` with the same key overwrites in place, which makes the upload
-    idempotent: re-running with unchanged documents yields exactly one stored copy
-    per document rather than duplicates (Req 6.5). Keys never include timestamps or
-    hashes, which would create a new object every run.
-
-    Only regular files at the top level of ``docs_dir`` are uploaded; nested
-    directories are not walked (the sample set is flat by design). Only actual
-    document files are uploaded -- those whose extension is in
-    :data:`DOCUMENT_EXTENSIONS` (``.md``, ``.pdf``, ``.txt``). Non-document
-    artifacts such as ``eval_questions.json`` are excluded so evaluation questions
-    are never ingested into the retrieval corpus.
+    idempotent (Req 6.5)
+    Only actual document files are uploaded -- those whose extension is in
+    :data:`DOCUMENT_EXTENSIONS` (``.md``, ``.pdf``, ``.txt``)
 
     :param docs_bucket_name: Target S3 bucket (a resolved, non-secret identifier).
     :param docs_dir: Directory holding the sample documents (defaults to the
@@ -279,7 +243,6 @@ def upload_documents(
     if not docs_dir.is_dir():
         raise NoDocumentsError(
             f"Sample documents directory not found: {docs_dir}. "
-            "Upload is required (Req 6.4); nothing to seed."
         )
 
     files = sorted(
@@ -290,7 +253,6 @@ def upload_documents(
     if not files:
         raise NoDocumentsError(
             f"No documents found in {docs_dir}. "
-            "Upload is required (Req 6.4); nothing to seed."
         )
 
     client = s3_client
@@ -361,9 +323,6 @@ def run_ingestion(
       raise :class:`IngestionError` carrying the reported ``failureReasons`` (Req 6.9).
     - No terminal state within ``timeout_seconds`` (900s): stop polling and raise
       :class:`IngestionError` reporting the timeout (Req 6.10).
-
-    Only ids, status, counts, and failure reasons are logged -- never tokens,
-    credentials, or secrets (Req 6.11).
 
     :param knowledge_base_id: Target Knowledge_Base id (a resolved, non-secret id).
     :param data_source_id: Target Data_Source id (a resolved, non-secret id).
@@ -484,7 +443,6 @@ def main(argv: Optional[list[str]] = None) -> int:
         )
     except MissingIdentifierError as exc:
         # Guard failure: report which identifier is missing and exit non-zero
-        # BEFORE any upload (Req 6.3). No secrets are in this message (Req 6.11).
         logger.error("%s", exc)
         return 1
 
@@ -501,8 +459,6 @@ def main(argv: Optional[list[str]] = None) -> int:
     try:
         upload_documents(identifiers.docs_bucket_name)
     except NoDocumentsError as exc:
-        # Upload is required (Req 6.4); nothing to seed means a hard, non-zero exit
-        # before ingestion. No secrets are in this message (Req 6.11).
         logger.error("%s", exc)
         return 1
 

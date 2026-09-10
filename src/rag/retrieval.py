@@ -5,20 +5,6 @@ Agent Runtime ``Retrieve`` operation against the Knowledge_Base and normalize
 each result into a backend-agnostic :class:`RetrievedChunk`. The API layer
 delegates here and never calls ``Retrieve`` itself (design "RAG domain —
 src/rag/"; Requirements 6.1, 6.2, 6.3, 6.4, 6.5, 6.6).
-
-Key properties:
-
-- The call shape matches the one proven in ``scripts/verify_retrieval.py``
-  (``retrievalConfiguration.vectorSearchConfiguration.numberOfResults``), and the
-  defensive S3-location parsing mirrors that script's ``_source_location``.
-- The boto3 client is lazy and injectable: importing this module needs no AWS
-  credentials, and unit tests can pass a stubbed client.
-- A boto3 ``ClientError`` from the retrieve call is wrapped as a
-  :class:`RetrievalError`, a retrieval-failure condition kept distinct from the
-  insufficient-context case (which is a valid empty list, handled elsewhere).
-
-This module must not import ``aws_cdk``; it stays dependency-light (lazy boto3,
-stdlib, dataclasses).
 """
 
 from __future__ import annotations
@@ -153,9 +139,6 @@ def retrieve(
 
         client = boto3.client("bedrock-agent-runtime")
 
-    # Import ClientError for the except clause regardless of how the client was
-    # supplied, so an injected client's errors are wrapped too. botocore is a
-    # boto3 dependency; the import is local to keep module import AWS-free.
     from botocore.exceptions import ClientError
 
     try:

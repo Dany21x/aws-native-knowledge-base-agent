@@ -25,10 +25,6 @@ Failure isolation: retrieval and generation failures (:class:`RetrievalError` /
 :class:`GenerationError`) are NOT caught here -- they propagate to the handler, which maps
 them to a safe HTTP 502. This service only distinguishes the insufficient-context path
 (returns a valid response) from the failure paths (propagate).
-
-This module stays dependency-light and must NOT import ``aws_cdk``. It creates no boto3
-clients itself: it passes ``client=None`` down so the sibling retrieval/generation modules
-create their own lazily, which keeps module import free of any AWS dependency.
 """
 
 from __future__ import annotations

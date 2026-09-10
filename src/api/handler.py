@@ -80,9 +80,7 @@ _MSG_UPSTREAM = "Upstream dependency failure."
 def _log(event_name: str, request_id: str, **fields: Any) -> None:
     """Emit one structured JSON log line for a request-lifecycle event.
 
-    The line always includes ``request_id`` for tracing (Req 12.1, 12.2). Callers pass
-    only non-sensitive fields; the token, secrets, and full document content are never
-    passed here (Req 11.2-11.4).
+    The line always includes ``request_id`` for tracing (Req 12.1, 12.2).
     """
     record = {"event": event_name, "request_id": request_id, **fields}
     logger.info(json.dumps(record, default=str))
@@ -104,10 +102,6 @@ def _error_response(status_code: int, message: str, request_id: str) -> dict[str
 
 def _resolve_request_id(event: dict[str, Any]) -> str:
     """Return the request id from the request context, falling back to a fresh UUID.
-
-    Uses ``event["requestContext"]["requestId"]`` when present and non-blank; otherwise
-    generates a UUID so every request is traceable even if the context is missing
-    (Req 12.1).
     """
     request_context = event.get("requestContext")
     if isinstance(request_context, dict):
@@ -132,12 +126,7 @@ def _invalid_field_from(error: ValidationError) -> str:
 
 
 def _parse_body(event: dict[str, Any]) -> dict[str, Any]:
-    """Parse the request body into a JSON object.
-
-    Handles the string body of a payload-2.0 event (and a possibly-missing body).
-
-    :raises ValueError: when the body is absent, not valid JSON, or not a JSON object.
-    """
+    """Parse the request body into a JSON object."""
     raw = event.get("body")
     if raw is None or (isinstance(raw, str) and not raw.strip()):
         raise ValueError("request body must be a JSON object")
@@ -153,26 +142,13 @@ def _parse_body(event: dict[str, Any]) -> dict[str, Any]:
 
 
 def _handle_health(request_id: str) -> dict[str, Any]:
-    """Handle ``GET /health``: return HTTP 200 ``{"status": "ok"}`` immediately (Req 2).
-
-    No auth, no config load, no Bedrock call, and no internal identifiers in the body. The
-    health route has no request id involved in its body; ``request_id`` is used only for the
-    log line.
-    """
+    """Handle ``GET /health``: return HTTP 200 ``{"status": "ok"}`` immediately (Req 2)."""
     _log("health", request_id)
     return _response(200, {"status": "ok"})
 
 
 def _handle_query(event: dict[str, Any], request_id: str) -> dict[str, Any]:
-    """Handle ``POST /query``: validate, run the RAG workflow, and map errors (Req 5, 11).
-
-    Validation failures (bad JSON, missing/blank ``question``, out-of-range ``top_k``,
-    over-length question) return HTTP 400 naming the field and make NO Bedrock call
-    (Req 5.3-5.5, 5.7). On success the :class:`QueryResponse` (including the
-    insufficient-context outcome) serializes to a JSON 200 (Req 8, 10.3). Upstream
-    retrieval/generation failures map to 502 and any other failure -- including a config
-    ``ValidationError`` -- to a safe 500 (Req 11.2, 11.3).
-    """
+    """Handle ``POST /query``: validate, run the RAG workflow, and map errors (Req 5, 11)."""
     # --- Configuration (lazy). A ValidationError here maps to the safe 500 (Req 14.5). ---
     try:
         cfg: QueryConfig = get_config()
@@ -200,8 +176,7 @@ def _handle_query(event: dict[str, Any], request_id: str) -> dict[str, Any]:
             400, f"Invalid request: field '{field}' is invalid.", request_id
         )
 
-    # Enforce the configured maximum question length in the handler (config-driven, so it
-    # is not a static model constraint) -> 400 naming the field, no Bedrock call (Req 5.7).
+    # Enforce the configured maximum question length in the handler -> 400, no Bedrock call (Req 5.7).
     if len(request.question) > cfg.max_question_chars:
         _log(
             "invalid_request",
@@ -217,8 +192,8 @@ def _handle_query(event: dict[str, Any], request_id: str) -> dict[str, Any]:
             request_id,
         )
 
-    # Resolve the effective top_k: the request value, or the configured default (Req 5.6).
     effective_top_k = request.top_k if request.top_k is not None else cfg.default_top_k
+
     _log("query_received", request_id, top_k=effective_top_k)
 
     # --- RAG workflow. Retrieval/generation failures propagate here (Req 6.5, 7.5). ---
@@ -230,14 +205,9 @@ def _handle_query(event: dict[str, Any], request_id: str) -> dict[str, Any]:
             request_id,
         )
     except (RetrievalError, GenerationError):
-        # Upstream dependency failure -> 502, no internals (Req 11.3). The distinct
-        # exception types were already logged with detail downstream; here we log only the
-        # category so no document text or secret is emitted.
         _log("upstream_failure", request_id)
         return _error_response(502, _MSG_UPSTREAM, request_id)
     except Exception:  # noqa: BLE001 - any other failure is an unexpected internal error
-        # Log without the stack trace payload in the client body; the traceback stays in
-        # the server-side log only (Req 11.2).
         logger.exception("Unexpected internal failure (request_id=%s)", request_id)
         return _error_response(500, _MSG_INTERNAL, request_id)
 
@@ -253,12 +223,7 @@ def _handle_query(event: dict[str, Any], request_id: str) -> dict[str, Any]:
 
 
 def handler(event: dict[str, Any], context: Optional[Any] = None) -> dict[str, Any]:
-    """Lambda entry point for the HTTP API (payload format 2.0).
-
-    Routes on ``event["routeKey"]``: ``GET /health`` returns 200 immediately, ``POST /query``
-    runs the validated RAG workflow. An unrecognized route returns a safe 404. A failure in
-    the outermost dispatch (before per-route handling) maps to a safe 500 so no unexpected
-    exception ever escapes as a raw error (Req 11.2).
+    """Lambda entry point for the HTTP API.
 
     :param event: API Gateway HTTP API payload-2.0 event.
     :param context: Lambda context (unused; accepted for the runtime signature).
